@@ -54,8 +54,19 @@ integration matrix. To intentionally run without tested release support, use:
 $ ansible-playbook setup.yml --extra-vars allow_unsupported_ubuntu_version=true
 ```
 
-On macOS, Homebrew is installed automatically when it is missing. The default
-Homebrew prefix is `/opt/homebrew`.
+On macOS, the default Homebrew prefix is `/opt/homebrew`. If Homebrew is
+missing, automatic installation requires noninteractive sudo access. On a normal
+Mac with password-protected sudo, install Homebrew interactively following
+[brew.sh](https://brew.sh), then run the playbook as your normal user. The Ansible
+become password cannot answer the Homebrew installer's own sudo prompt.
+
+The common tasks install GNU tar (`gnu-tar`), which Ansible needs to extract tar
+archives on macOS. Neovim and Go extraction is retried when their extracted
+binaries are missing, even if an earlier run already downloaded the archives.
+After a failed installation, rerun `ansible-playbook setup.yml` from the start.
+This also installs Node.js and the LLM CLIs after the Neovim setup completes.
+Homebrew formulae in the common tasks are installed individually so failures
+identify the affected formula.
 
 ## Testing
 

@@ -89,6 +89,30 @@
       register: homebrew_binary
       when: dev_setup_platform == 'macos'
 
+    - name: Check noninteractive sudo access for Homebrew bootstrap on macOS
+      become: false
+      ansible.builtin.command: /usr/bin/sudo -n /usr/bin/true
+      register: homebrew_sudo_check
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      when:
+        - dev_setup_platform == 'macos'
+        - not homebrew_binary.stat.exists
+
+    - name: Explain Homebrew bootstrap sudo prerequisite
+      ansible.builtin.assert:
+        that:
+          - homebrew_sudo_check.rc == 0
+        fail_msg: >-
+          Homebrew is missing and its noninteractive installer cannot authenticate
+          sudo. Install Homebrew interactively using https://brew.sh, then rerun
+          ansible-playbook setup.yml as your normal user. Ansible's become
+          password is not passed to the Homebrew installer's internal sudo calls.
+      when:
+        - dev_setup_platform == 'macos'
+        - not homebrew_binary.stat.exists
+
     - name: Create tarballs directory for Homebrew installer on macOS
       ansible.builtin.file:
         path: "{{ inventory_dir }}/tarballs"
@@ -109,6 +133,7 @@
         - not homebrew_binary.stat.exists
 
     - name: Bootstrap Homebrew on macOS
+      become: false
       ansible.builtin.command: /bin/bash "{{ inventory_dir }}/tarballs/homebrew-install.sh"
       environment:
         NONINTERACTIVE: "1"

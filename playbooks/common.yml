@@ -16,6 +16,7 @@
       - fzf
       - git
       - graphviz
+      - gnu-tar
       - jq
       - python
       - rust
@@ -58,11 +59,13 @@
       when: dev_setup_platform == 'ubuntu'
 
     - name: Install common Homebrew formulae on macOS
+      become: false
       community.general.homebrew:
-        name: "{{ macos_common_formulae }}"
+        name: "{{ item }}"
         state: present
         update_homebrew: "{{ homebrew_update | bool }}"
         path: "{{ homebrew_prefix }}/bin"
+      loop: "{{ macos_common_formulae }}"
       when: dev_setup_platform == 'macos'
 
     - name: Create tarballs directory
