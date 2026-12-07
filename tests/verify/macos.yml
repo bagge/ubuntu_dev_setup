@@ -163,6 +163,16 @@
       loop_control:
         label: "{{ item.item }}"
 
+    - name: Read GNU tar version
+      ansible.builtin.command: "{{ homebrew_prefix }}/bin/gtar --version"
+      changed_when: false
+      register: gnu_tar_version
+
+    - name: Assert GNU tar is available for archive extraction
+      ansible.builtin.assert:
+        that:
+          - "'GNU tar' in gnu_tar_version.stdout"
+
     - name: Assert expected Homebrew formulae are installed
       ansible.builtin.command: "{{ homebrew_prefix }}/bin/brew list --formula {{ item }}"
       changed_when: false

@@ -41,12 +41,17 @@
         state: absent
       when: nvim_download.changed # noqa: no-handler
 
+    - name: Check extracted nvim binary
+      ansible.builtin.stat:
+        path: "{{ inventory_dir }}/tarballs/{{ nvim_archive_name }}/bin/nvim"
+      register: nvim_extracted_binary
+
     - name: Extract nvim
       ansible.builtin.unarchive:
         src: "{{ inventory_dir }}/tarballs/{{ nvim_archive_name }}.tar"
         dest: "{{ inventory_dir }}/tarballs"
         remote_src: true
-      when: nvim_download.changed # noqa: no-handler
+      when: nvim_download.changed or not nvim_extracted_binary.stat.exists # noqa: no-handler
 
     - name: Create local bin directory
       ansible.builtin.file:
@@ -444,12 +449,17 @@
         state: absent
       when: golang_download.changed # noqa: no-handler
 
+    - name: Check extracted golang binary
+      ansible.builtin.stat:
+        path: "{{ inventory_dir }}/tarballs/go/bin/go"
+      register: golang_extracted_binary
+
     - name: Extract golang
       ansible.builtin.unarchive:
         src: "{{ inventory_dir }}/tarballs/{{ golang_archive_name }}.tar"
         dest: "{{ inventory_dir }}/tarballs"
         remote_src: true
-      when: golang_download.changed # noqa: no-handler
+      when: golang_download.changed or not golang_extracted_binary.stat.exists # noqa: no-handler
 
     - name: Enable golang bashrc snippet
       ansible.builtin.file:
